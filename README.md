@@ -16,8 +16,7 @@ Built for the Long Tail hackathon (CoinGecko × Superteam), Seeker Mobile Apps t
 | --- | --- | --- | --- |
 | ![Scan screen](docs/screenshots/scan.png) | ![Company screen](docs/screenshots/company.png) | ![Token screen](docs/screenshots/asset.png) | ![Review screen](docs/screenshots/review.png) |
 
-Screenshots are from the debug build on a Pixel 9 Pro emulator. The round gear at the top right is the Expo
-development menu and is not in the release APK.
+Screenshots are from the release build on a Pixel 9 Pro emulator, with live data on 7 December 2026.
 
 ## Try it
 

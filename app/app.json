@@ -53,7 +53,8 @@
           "cameraPermission": "Shop to Own uses the camera to read product barcodes. No photos are taken or stored.",
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      "./plugins/with-release-signing"
     ],
     "experiments": {
       "reactCompiler": true,

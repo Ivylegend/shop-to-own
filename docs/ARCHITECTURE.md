@@ -26,7 +26,8 @@
   according to live CoinGecko data. The RPC proxy forwards read-only methods only; sending happens in the wallet.
 - **Rate and cost control.** In-memory TTL cache (prices 60 s, charts 5 min, lists and metadata 10 min,
   products 24 h), in-flight de-duplication, and a token bucket that keeps CoinGecko calls at 300/min, below the
-  Analyst plan's 500/min. Inbound requests are limited to 120/min per IP.
+  Analyst plan's 500/min. Inbound requests are limited to 120/min per IP. A background job warms the
+  alternatives for every sector at start-up and every 9 minutes, so the slowest screen answers from cache.
 - **Honest responses.** Every response carries `attribution` (data source and link) and `fetchedAt`.
 
 ## Recognition

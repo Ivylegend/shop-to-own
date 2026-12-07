@@ -1,8 +1,9 @@
 import { BarcodeScanningResult, CameraView, useCameraPermissions } from 'expo-camera'
 import * as Haptics from 'expo-haptics'
 import { router, useFocusEffect } from 'expo-router'
+import { setStatusBarStyle } from 'expo-status-bar'
 import { Zap, ZapOff } from 'lucide-react-native'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Button, IconButton, T } from '@/components/ui'
@@ -27,6 +28,12 @@ export default function ScanScreen() {
       }
     }, []),
   )
+
+  // Light status bar over the dark camera; back to dark when leaving or when the paper permission screen shows.
+  const cameraVisible = focused && !!permission?.granted
+  useEffect(() => {
+    setStatusBarStyle(cameraVisible ? 'light' : 'dark')
+  }, [cameraVisible])
 
   const onScanned = useCallback((result: BarcodeScanningResult) => {
     if (handled.current) return
@@ -74,6 +81,8 @@ export default function ScanScreen() {
           onBarcodeScanned={onScanned}
         />
       ) : null}
+      {/* Flat tint so the paper-coloured text stays readable over bright scenes. */}
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(14, 13, 10, 0.38)' }]} />
       <SafeAreaView style={styles.overlay} edges={['top']}>
         <View style={styles.topBar}>
           <Wordmark tone="paper" />

@@ -67,7 +67,7 @@ export function monogram(name: string): string {
   return (words[0]![0]! + words[1]![0]!).toUpperCase()
 }
 
-export function changeOverSeries(points: Array<[number, number]>): number | null {
+export function changeOverSeries(points: [number, number][]): number | null {
   if (points.length < 2) return null
   const first = points[0]![1]
   const last = points[points.length - 1]![1]

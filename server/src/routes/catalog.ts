@@ -66,7 +66,11 @@ export async function catalogRoutes(app: FastifyInstance, deps: Deps) {
     const brand = deps.brands.find((b) => b.rwaId === rwaId) ?? null
     const alternatives =
       market.status === 'tradable' ? [] : await findAlternatives(deps.cg, deps.brands, brand?.sector ?? null, rwaId)
-    return envelope({ market, sector: brand?.sector ?? null, alternatives }, [COINGECKO_ATTRIBUTION], storedAt)
+    return envelope(
+      { market: brand ? { ...market, name: brand.company } : market, sector: brand?.sector ?? null, alternatives },
+      [COINGECKO_ATTRIBUTION],
+      storedAt,
+    )
   })
 
   /** For companies with no tokenized listing at all (private companies, unlisted on CoinGecko). */
@@ -90,7 +94,7 @@ export async function catalogRoutes(app: FastifyInstance, deps: Deps) {
     const otherSolanaPrices = market.solana.filter((v) => v.mint !== mint && v.tradable && v.priceUsd)
     return envelope(
       {
-        company: { rwaId: market.rwaId, name: market.name, ticker: market.ticker, imageUrl: market.imageUrl },
+        company: { rwaId: market.rwaId, name: deps.brands.find((b) => b.rwaId === rwaId)?.company ?? market.name, ticker: market.ticker, imageUrl: market.imageUrl },
         version,
         token: { decimals: token?.decimals ?? null, imageUrl: token?.imageUrl ?? null },
         chart: { source: chart.source, points: chart.points },

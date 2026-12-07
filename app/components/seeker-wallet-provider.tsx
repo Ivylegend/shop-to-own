@@ -124,7 +124,9 @@ export function SeekerWalletProvider({
       async signMessages(message) {
         const { address } = connected()
         const [signed] = await (await seeker()).signMessages([address], [message])
-        return signed
+        if (!signed) throw new Error('The wallet returned no signature.')
+        // Mobile Wallet Adapter returns the signed payload: the message followed by the 64-byte Ed25519 signature.
+        return signed.length > 64 ? signed.slice(signed.length - 64) : signed
       },
     }
   }, [authorization, chain, client, identity, queryClient, queryKey])

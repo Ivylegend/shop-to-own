@@ -37,7 +37,12 @@ describe('helpers', () => {
     expect(freshness(null, now)).toBe('Update time not available')
   })
   it('computes change across a series', () => {
-    expect(changeOverSeries([[1, 100], [2, 110]])).toBeCloseTo(10)
+    expect(
+      changeOverSeries([
+        [1, 100],
+        [2, 110],
+      ]),
+    ).toBeCloseTo(10)
     expect(changeOverSeries([[1, 100]])).toBeNull()
   })
 })

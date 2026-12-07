@@ -2,7 +2,7 @@
  * Real barcodes that resolve through Open Food Facts and cover each outcome the app handles.
  * Verified against live data; see docs/demo-barcodes.md for the date and what each shows.
  */
-export const DEMO_PRODUCTS: Array<{ barcode: string; name: string; shows: string }> = [
+export const DEMO_PRODUCTS: { barcode: string; name: string; shows: string }[] = [
   { barcode: '5449000000996', name: 'Coca-Cola Original', shows: 'Tradable on Solana' },
   { barcode: '0049000028911', name: 'Diet Coke', shows: 'Tradable on Solana' },
   { barcode: '0028400090858', name: "Lay's Classic Potato Chips", shows: 'Tradable, thinner liquidity' },

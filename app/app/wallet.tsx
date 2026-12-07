@@ -1,5 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { SeekerConnectButton } from '@solana-mobile/seeker-connect-react-native'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { router } from 'expo-router'
 import { fromUint8Array } from 'js-base64'
@@ -66,11 +65,11 @@ export default function WalletScreen() {
           every purchase is approved in your wallet.
         </T>
         <View style={{ marginTop: space[8], gap: space[3] }}>
-          <SeekerConnectButton
-            enabled={!connect.isPending}
+          <Button
+            title="Connect wallet"
+            loading={connect.isPending}
             onPress={() => connect.mutate()}
-            style={{ height: 56 }}
-            testID="connect-with-seeker"
+            accessibilityHint="Opens your Solana wallet app to approve the connection"
           />
           {connect.isError ? (
             <T variant="small" style={{ color: color.down }}>

@@ -2,7 +2,7 @@
  * Builds an SVG path for a price series. Pure so it can be unit tested.
  * Downsamples long series to roughly one point per 2 px of width.
  */
-export function buildLinePath(points: Array<[number, number]>, width: number, height: number, pad = 4) {
+export function buildLinePath(points: [number, number][], width: number, height: number, pad = 4) {
   if (points.length < 2 || width <= 0) return { d: '', length: 0, baselineY: height / 2, up: true }
   const step = Math.max(1, Math.floor(points.length / Math.max(2, width / 2)))
   const sampled = points.filter((_, i) => i % step === 0)

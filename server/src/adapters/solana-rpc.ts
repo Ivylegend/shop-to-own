@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { fetchJson, type FetchLike, UpstreamError } from '../lib/http.js'
 
 export const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
-export const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLYgEUtKoS4N9hXFhcRu'
+export const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'
 
 /** Methods the app may call through the /v1/rpc proxy. Read-only plus simulation. */
 export const RPC_ALLOWLIST = new Set([

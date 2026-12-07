@@ -99,7 +99,7 @@ export const api = {
       }),
     })
     const json = (await res.json()) as {
-      result?: { value: Array<{ confirmationStatus: string | null; err: unknown } | null> }
+      result?: { value: ({ confirmationStatus: string | null; err: unknown } | null)[] }
     }
     return json.result?.value[0] ?? null
   },

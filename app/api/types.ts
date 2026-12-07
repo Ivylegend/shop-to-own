@@ -44,7 +44,7 @@ export interface ScanResult {
 export interface SearchResult {
   query: string
   brands: BrandRef[]
-  companies: Array<{ rwaId: string; name: string; ticker: string }>
+  companies: { rwaId: string; name: string; ticker: string }[]
 }
 
 export interface TokenizedVersion {
@@ -112,10 +112,10 @@ export interface AssetResult {
   company: { rwaId: string; name: string; ticker: string; imageUrl: string | null }
   version: TokenizedVersion
   token: { decimals: number | null; imageUrl: string | null }
-  chart: { source: 'token' | 'rwa'; points: Array<[number, number]> }
+  chart: { source: 'token' | 'rwa'; points: [number, number][] }
   pools: Pool[]
   tokenizedAverageUsd: number | null
-  otherSolanaVersions: Array<{ symbol: string; issuerName: string | null; priceUsd: number | null }>
+  otherSolanaVersions: { symbol: string; issuerName: string | null; priceUsd: number | null }[]
   ownership: Ownership
 }
 

@@ -70,7 +70,7 @@ function containsWords(haystack: string, needle: string) {
  *  - if two different companies tie for best, nothing is auto-selected.
  */
 export function matchBrands(texts: string[], brands: BrandEntry[]): MatchResult {
-  const inputs = texts.map(normalize).filter((t) => t.length >= 2)
+  const inputs = texts.map((raw) => ({ raw: raw.trim(), norm: normalize(raw) })).filter((t) => t.norm.length >= 2)
   const byCompany = new Map<string, BrandMatch>()
 
   for (const entry of brands) {
@@ -78,7 +78,7 @@ export function matchBrands(texts: string[], brands: BrandEntry[]): MatchResult 
     for (const rawAlias of aliases) {
       const alias = normalize(rawAlias)
       if (!alias) continue
-      for (const input of inputs) {
+      for (const { raw, norm: input } of inputs) {
         let confidence: MatchConfidence | null = null
         if (input === alias) confidence = 'exact'
         else if (!EXACT_ONLY.has(alias) && alias.length >= 4 && containsWords(input, alias)) {
@@ -90,7 +90,7 @@ export function matchBrands(texts: string[], brands: BrandEntry[]): MatchResult 
           !prev ||
           RANK[confidence] > RANK[prev.confidence] ||
           (RANK[confidence] === RANK[prev.confidence] && alias.length > normalize(prev.alias).length)
-        if (better) byCompany.set(entry.company, { entry, alias: rawAlias, matchedText: input, confidence })
+        if (better) byCompany.set(entry.company, { entry, alias: rawAlias, matchedText: raw, confidence })
       }
     }
   }

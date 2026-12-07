@@ -58,7 +58,10 @@ export default function ProductScreen() {
       footer={
         match ? (
           <>
-            <Button title={`See ${match.company} shares`} onPress={() => openCompany(match)} />
+            <Button
+              title={match.rwaId ? `See ${match.company} shares` : 'See what you can own instead'}
+              onPress={() => openCompany(match)}
+            />
             <Button
               title="Not right? Search by name"
               kind="quiet"
@@ -88,11 +91,16 @@ export default function ProductScreen() {
       {match ? (
         <View style={{ gap: space[3] }} accessibilityLiveRegion="polite">
           <T variant="title" accessibilityRole="header">
-            {match.brand === match.company ? match.company : `${match.brand}, made by ${match.company}`}
+            {match.brand === match.company
+              ? match.company
+              : aliasNamesBrand(match)
+                ? `${match.brand}, made by ${match.company}`
+                : `Made by ${match.company}`}
           </T>
           <T variant="body" style={{ color: color.inkSoft }}>
-            {match.ticker ? `Listed as ${match.ticker}. ` : ''}Recognised from the brand on the label (
-            {match.matchedText}). If that looks wrong, search by name and pick the right company.
+            {match.ticker ? `Listed as ${match.ticker}. ` : ''}
+            {`Recognised from "${match.matchedText}" on the label.`} If that looks wrong, search by name and pick the
+            right company.
           </T>
         </View>
       ) : ambiguous ? (
@@ -139,4 +147,14 @@ function CandidateRow({ c }: { c: BrandRef }) {
       {c.ticker ? <T variant="smallStrong">{c.ticker}</T> : null}
     </Row>
   )
+}
+
+/** Aliases are grouped by brand family; only name the brand when the label actually carried that brand. */
+function aliasNamesBrand(m: { brand: string; matchedAlias: string }) {
+  const n = (v: string) =>
+    v
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim()
+  return ` ${n(m.matchedAlias)} `.includes(` ${n(m.brand)} `)
 }

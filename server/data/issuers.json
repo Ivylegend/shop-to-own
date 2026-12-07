@@ -1,0 +1,30 @@
+{
+  "_note": "Plain-language summaries shown on the 'What you would own' screen. Kept short and deliberately general. Not legal or financial advice: each entry links to the issuer's own terms, which always take precedence. Review before every release.",
+  "issuers": {
+    "xstocks-ecosystem": {
+      "name": "xStocks",
+      "termsUrl": "https://assets.backed.fi/legal-documentation",
+      "summary": "xStocks tokens are issued by Backed and are designed to track the price of one share. The issuer says each token is backed by shares it holds with a custodian.",
+      "restriction": "The issuer says xStocks are not offered to US persons or residents of some other countries."
+    },
+    "ondo-tokenized-assets": {
+      "name": "Ondo Global Markets",
+      "termsUrl": "https://ondo.finance/global-markets",
+      "summary": "Ondo tokenized stocks are designed to give the economic exposure of one share, including dividends reflected in the token. The issuer says they are backed by the underlying shares.",
+      "restriction": "The issuer says these tokens are not available to US persons and some other jurisdictions."
+    },
+    "default": {
+      "name": "the issuer",
+      "termsUrl": null,
+      "summary": "This token is issued by a third party and is designed to track the price of the company's shares.",
+      "restriction": "Tokenized stocks are often restricted in some countries, including for US persons. Check the issuer's terms."
+    }
+  },
+  "commonPoints": [
+    "You would own a token that tracks the share price, not a share registered in your name.",
+    "Tokenized stocks usually carry no voting rights at company meetings.",
+    "The token's price can differ from the real share price, especially when stock markets are closed.",
+    "Selling means swapping back on a Solana exchange. You pay the price impact and a small network fee again.",
+    "Check the issuer's terms before buying. Nothing in this app is financial advice."
+  ]
+}

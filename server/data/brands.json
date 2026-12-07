@@ -1,0 +1,733 @@
+{
+  "_note": "Maps consumer brands to parent companies and their CoinGecko RWA id. Tokenized availability is NEVER read from this file; it is checked live against CoinGecko. Run `npm run verify:brands` after editing.",
+  "brands": [
+    {
+      "brand": "Coca-Cola",
+      "aliases": [
+        "coca-cola",
+        "coca cola",
+        "coke",
+        "diet coke",
+        "coke zero",
+        "fanta",
+        "sprite",
+        "minute maid",
+        "powerade",
+        "smartwater",
+        "dasani",
+        "costa coffee",
+        "fuze tea",
+        "honest tea"
+      ],
+      "company": "Coca-Cola",
+      "ticker": "KO",
+      "rwaId": "coca-cola",
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Pepsi",
+      "aliases": [
+        "pepsi",
+        "pepsico",
+        "pepsi max",
+        "mountain dew"
+      ],
+      "company": "PepsiCo",
+      "ticker": "PEP",
+      "rwaId": "pepsico",
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Lay's",
+      "aliases": [
+        "lay's",
+        "lays",
+        "walkers",
+        "ruffles",
+        "doritos",
+        "cheetos",
+        "tostitos",
+        "fritos",
+        "sunchips",
+        "smartfood"
+      ],
+      "company": "PepsiCo",
+      "ticker": "PEP",
+      "rwaId": "pepsico",
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Quaker",
+      "aliases": [
+        "quaker",
+        "quaker oats",
+        "gatorade",
+        "life wtr",
+        "lfe water",
+        "rockstar energy",
+        "bubly",
+        "sabra"
+      ],
+      "company": "PepsiCo",
+      "ticker": "PEP",
+      "rwaId": "pepsico",
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Heinz",
+      "aliases": [
+        "heinz",
+        "h j heinz",
+        "h.j. heinz",
+        "kraft",
+        "kraft heinz",
+        "philadelphia",
+        "oscar mayer",
+        "lunchables",
+        "maxwell house",
+        "jell-o",
+        "velveeta",
+        "ore-ida",
+        "grey poupon"
+      ],
+      "company": "The Kraft Heinz Company",
+      "ticker": "KHC",
+      "rwaId": "the-kraft-heinz",
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Oreo",
+      "aliases": [
+        "oreo",
+        "cadbury",
+        "milka",
+        "toblerone",
+        "lu",
+        "prince",
+        "belvita",
+        "ritz",
+        "triscuit",
+        "chips ahoy",
+        "sour patch kids",
+        "trident",
+        "halls",
+        "cote d'or",
+        "côte d'or",
+        "mondelez",
+        "mondelēz",
+        "tuc",
+        "daim",
+        "freia",
+        "marabou",
+        "clif bar"
+      ],
+      "company": "Mondelez International",
+      "ticker": "MDLZ",
+      "rwaId": "mondelez-international",
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Cheerios",
+      "aliases": [
+        "general mills",
+        "cheerios",
+        "nature valley",
+        "betty crocker",
+        "pillsbury",
+        "old el paso",
+        "annie's",
+        "totino's",
+        "blue buffalo",
+        "wheaties",
+        "lucky charms",
+        "fiber one"
+      ],
+      "company": "General Mills",
+      "ticker": "GIS",
+      "rwaId": "general-mills",
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Hershey's",
+      "aliases": [
+        "hershey",
+        "hershey's",
+        "reese's",
+        "jolly rancher",
+        "twizzlers",
+        "skinnypop",
+        "dot's pretzels",
+        "ice breakers"
+      ],
+      "company": "The Hershey Company",
+      "ticker": "HSY",
+      "rwaId": "the-hershey",
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Monster",
+      "aliases": [
+        "monster energy",
+        "monster",
+        "reign",
+        "bang energy"
+      ],
+      "company": "Monster Beverage",
+      "ticker": "MNST",
+      "rwaId": "monster",
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Dr Pepper",
+      "aliases": [
+        "dr pepper",
+        "keurig",
+        "keurig dr pepper",
+        "canada dry",
+        "snapple",
+        "a&w",
+        "green mountain coffee",
+        "mott's",
+        "sunkist soda",
+        "bai",
+        "core hydration"
+      ],
+      "company": "Keurig Dr Pepper",
+      "ticker": "KDP",
+      "rwaId": "keurig-dr-pepper",
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Tyson",
+      "aliases": [
+        "tyson",
+        "tyson foods",
+        "jimmy dean",
+        "hillshire farm",
+        "ball park",
+        "aidells"
+      ],
+      "company": "Tyson Foods",
+      "ticker": "TSN",
+      "rwaId": "tyson-foods",
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Hormel",
+      "aliases": [
+        "hormel",
+        "spam",
+        "skippy",
+        "planters",
+        "jennie-o",
+        "applegate",
+        "dinty moore"
+      ],
+      "company": "Hormel Foods",
+      "ticker": "HRL",
+      "rwaId": "hormel-foods-corporation",
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Smucker's",
+      "aliases": [
+        "smucker's",
+        "smucker",
+        "jif",
+        "folgers",
+        "uncrustables",
+        "milk-bone",
+        "cafe bustelo",
+        "hostess"
+      ],
+      "company": "The J.M. Smucker Company",
+      "ticker": "SJM",
+      "rwaId": "j-m-smucker",
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Starbucks",
+      "aliases": [
+        "starbucks"
+      ],
+      "company": "Starbucks",
+      "ticker": "SBUX",
+      "rwaId": "starbucks",
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "McDonald's",
+      "aliases": [
+        "mcdonald's",
+        "mcdonalds"
+      ],
+      "company": "McDonald's",
+      "ticker": "MCD",
+      "rwaId": "mcdonald-s",
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Nescafé",
+      "aliases": [
+        "nestle",
+        "nestlé",
+        "nescafe",
+        "nescafé",
+        "maggi",
+        "nespresso",
+        "purina",
+        "perrier",
+        "s.pellegrino",
+        "san pellegrino",
+        "nesquik",
+        "milo",
+        "carnation",
+        "gerber"
+      ],
+      "company": "Nestlé",
+      "ticker": "NESN",
+      "rwaId": null,
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Nutella",
+      "aliases": [
+        "ferrero",
+        "nutella",
+        "kinder",
+        "tic tac",
+        "ferrero rocher",
+        "raffaello"
+      ],
+      "company": "Ferrero (private)",
+      "ticker": null,
+      "rwaId": null,
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Snickers",
+      "aliases": [
+        "mars",
+        "m&m's",
+        "snickers",
+        "twix",
+        "milky way",
+        "skittles",
+        "wrigley",
+        "extra gum",
+        "uncle ben's",
+        "ben's original",
+        "dolmio",
+        "pringles",
+        "kellogg's",
+        "kelloggs",
+        "pop-tarts",
+        "cheez-it"
+      ],
+      "company": "Mars (private)",
+      "ticker": null,
+      "rwaId": null,
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Activia",
+      "aliases": [
+        "danone",
+        "activia",
+        "evian",
+        "volvic",
+        "alpro",
+        "actimel",
+        "oikos",
+        "silk",
+        "aptamil",
+        "danette"
+      ],
+      "company": "Danone",
+      "ticker": "BN",
+      "rwaId": null,
+      "sector": "food-beverage"
+    },
+    {
+      "brand": "Dove",
+      "aliases": [
+        "unilever",
+        "dove",
+        "knorr",
+        "hellmann's",
+        "hellmanns",
+        "axe",
+        "lynx",
+        "vaseline",
+        "marmite",
+        "rexona",
+        "colman's",
+        "pot noodle"
+      ],
+      "company": "Unilever",
+      "ticker": "UL",
+      "rwaId": "unilever",
+      "sector": "household"
+    },
+    {
+      "brand": "Tide",
+      "aliases": [
+        "procter & gamble",
+        "procter and gamble",
+        "p&g",
+        "tide",
+        "ariel",
+        "gillette",
+        "pampers",
+        "oral-b",
+        "head & shoulders",
+        "pantene",
+        "olay",
+        "charmin",
+        "crest",
+        "febreze",
+        "always",
+        "old spice",
+        "downy",
+        "lenor",
+        "dawn",
+        "fairy"
+      ],
+      "company": "Procter & Gamble",
+      "ticker": "PG",
+      "rwaId": "procter-gamble",
+      "sector": "household"
+    },
+    {
+      "brand": "Colgate",
+      "aliases": [
+        "colgate",
+        "colgate-palmolive",
+        "palmolive",
+        "hill's",
+        "softsoap",
+        "irish spring",
+        "ajax",
+        "speed stick",
+        "tom's of maine"
+      ],
+      "company": "Colgate-Palmolive",
+      "ticker": "CL",
+      "rwaId": "colgate-palmolive",
+      "sector": "household"
+    },
+    {
+      "brand": "Kleenex",
+      "aliases": [
+        "kimberly-clark",
+        "kleenex",
+        "huggies",
+        "kotex",
+        "scott",
+        "cottonelle",
+        "andrex",
+        "depend",
+        "poise"
+      ],
+      "company": "Kimberly-Clark",
+      "ticker": "KMB",
+      "rwaId": "kimberly-clark",
+      "sector": "household"
+    },
+    {
+      "brand": "Clorox",
+      "aliases": [
+        "clorox",
+        "brita",
+        "burt's bees",
+        "glad",
+        "hidden valley",
+        "kingsford",
+        "pine-sol",
+        "liquid-plumr"
+      ],
+      "company": "Clorox",
+      "ticker": "CLX",
+      "rwaId": "clorox",
+      "sector": "household"
+    },
+    {
+      "brand": "Arm & Hammer",
+      "aliases": [
+        "arm & hammer",
+        "arm and hammer",
+        "church & dwight",
+        "oxiclean",
+        "trojan",
+        "waterpik",
+        "batiste",
+        "hero cosmetics",
+        "therabreath"
+      ],
+      "company": "Church & Dwight",
+      "ticker": "CHD",
+      "rwaId": "church-dwight",
+      "sector": "household"
+    },
+    {
+      "brand": "Estée Lauder",
+      "aliases": [
+        "estee lauder",
+        "estée lauder",
+        "clinique",
+        "mac cosmetics",
+        "la mer",
+        "bobbi brown",
+        "aveda",
+        "tom ford beauty"
+      ],
+      "company": "The Estée Lauder Companies",
+      "ticker": "EL",
+      "rwaId": "the-estee-lauder-companies",
+      "sector": "household"
+    },
+    {
+      "brand": "Budweiser",
+      "aliases": [
+        "budweiser",
+        "ab inbev",
+        "anheuser-busch",
+        "stella artois",
+        "beck's",
+        "michelob",
+        "hoegaarden",
+        "leffe",
+        "corona extra",
+        "bud light",
+        "castle lager"
+      ],
+      "company": "Anheuser-Busch InBev",
+      "ticker": "BUD",
+      "rwaId": "anheuser-busch-inbev-sa",
+      "sector": "alcohol-tobacco"
+    },
+    {
+      "brand": "Guinness",
+      "aliases": [
+        "guinness",
+        "diageo",
+        "smirnoff",
+        "johnnie walker",
+        "baileys",
+        "tanqueray",
+        "captain morgan",
+        "don julio"
+      ],
+      "company": "Diageo",
+      "ticker": "DEO",
+      "rwaId": "diageo-plc",
+      "sector": "alcohol-tobacco"
+    },
+    {
+      "brand": "Marlboro",
+      "aliases": [
+        "philip morris",
+        "marlboro",
+        "iqos",
+        "zyn"
+      ],
+      "company": "Philip Morris International",
+      "ticker": "PM",
+      "rwaId": "philip-morris",
+      "sector": "alcohol-tobacco"
+    },
+    {
+      "brand": "Walmart",
+      "aliases": [
+        "walmart",
+        "great value",
+        "equate",
+        "marketside",
+        "sam's choice"
+      ],
+      "company": "Walmart",
+      "ticker": "WMT",
+      "rwaId": "walmart",
+      "sector": "retail"
+    },
+    {
+      "brand": "Costco",
+      "aliases": [
+        "costco",
+        "kirkland signature",
+        "kirkland"
+      ],
+      "company": "Costco",
+      "ticker": "COST",
+      "rwaId": "costco",
+      "sector": "retail"
+    },
+    {
+      "brand": "Target",
+      "aliases": [
+        "target",
+        "good & gather",
+        "market pantry",
+        "up & up",
+        "favorite day"
+      ],
+      "company": "Target",
+      "ticker": "TGT",
+      "rwaId": "target",
+      "sector": "retail"
+    },
+    {
+      "brand": "Amazon",
+      "aliases": [
+        "amazon",
+        "amazon basics",
+        "amazon fresh",
+        "happy belly",
+        "solimo",
+        "kindle",
+        "echo",
+        "ring"
+      ],
+      "company": "Amazon",
+      "ticker": "AMZN",
+      "rwaId": "amazon",
+      "sector": "retail"
+    },
+    {
+      "brand": "Nike",
+      "aliases": [
+        "nike",
+        "jordan",
+        "converse"
+      ],
+      "company": "Nike",
+      "ticker": "NKE",
+      "rwaId": "nike",
+      "sector": "apparel"
+    },
+    {
+      "brand": "Apple",
+      "aliases": [
+        "apple",
+        "iphone",
+        "ipad",
+        "macbook",
+        "airpods",
+        "apple watch",
+        "beats"
+      ],
+      "company": "Apple",
+      "ticker": "AAPL",
+      "rwaId": "apple",
+      "sector": "technology"
+    },
+    {
+      "brand": "Samsung",
+      "aliases": [
+        "samsung"
+      ],
+      "company": "Samsung Electronics",
+      "ticker": "005930.KS",
+      "rwaId": "samsung-electronics",
+      "sector": "technology"
+    },
+    {
+      "brand": "Google",
+      "aliases": [
+        "google",
+        "pixel",
+        "nest",
+        "fitbit",
+        "alphabet",
+        "youtube"
+      ],
+      "company": "Alphabet",
+      "ticker": "GOOGL",
+      "rwaId": "alphabet-class-a",
+      "sector": "technology"
+    },
+    {
+      "brand": "Microsoft",
+      "aliases": [
+        "microsoft",
+        "xbox",
+        "surface",
+        "windows"
+      ],
+      "company": "Microsoft",
+      "ticker": "MSFT",
+      "rwaId": "microsoft",
+      "sector": "technology"
+    },
+    {
+      "brand": "Meta",
+      "aliases": [
+        "meta",
+        "oculus",
+        "ray-ban meta",
+        "meta quest"
+      ],
+      "company": "Meta Platforms",
+      "ticker": "META",
+      "rwaId": "meta-platforms",
+      "sector": "technology"
+    },
+    {
+      "brand": "NVIDIA",
+      "aliases": [
+        "nvidia",
+        "geforce",
+        "shield tv"
+      ],
+      "company": "NVIDIA",
+      "ticker": "NVDA",
+      "rwaId": "nvidia",
+      "sector": "technology"
+    },
+    {
+      "brand": "Tesla",
+      "aliases": [
+        "tesla"
+      ],
+      "company": "Tesla",
+      "ticker": "TSLA",
+      "rwaId": "tesla",
+      "sector": "technology"
+    },
+    {
+      "brand": "Netflix",
+      "aliases": [
+        "netflix"
+      ],
+      "company": "Netflix",
+      "ticker": "NFLX",
+      "rwaId": "netflix",
+      "sector": "media"
+    },
+    {
+      "brand": "Disney",
+      "aliases": [
+        "disney",
+        "pixar",
+        "marvel",
+        "star wars",
+        "disney+"
+      ],
+      "company": "The Walt Disney Company",
+      "ticker": "DIS",
+      "rwaId": "disney",
+      "sector": "media"
+    },
+    {
+      "brand": "Sony",
+      "aliases": [
+        "sony",
+        "playstation"
+      ],
+      "company": "Sony Group",
+      "ticker": "SONY",
+      "rwaId": "sony-group",
+      "sector": "technology"
+    }
+  ]
+}

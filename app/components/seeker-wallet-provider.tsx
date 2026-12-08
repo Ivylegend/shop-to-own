@@ -20,6 +20,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Client, createDefaultClient, SolanaCluster } from '@wallet-ui/react-native-kit'
 import { createContext, PropsWithChildren, useContext, useMemo } from 'react'
+import { AppState } from 'react-native'
 
 export interface SeekerWalletAccount {
   address: Address
@@ -38,6 +39,28 @@ export interface SeekerWalletContextValue {
   signMessages: (message: Uint8Array) => Promise<Uint8Array>
   /** Signs and sends an already-built transaction (for example a Jupiter swap). Returns the base58 signature. */
   signAndSendSerialized: (transaction: Uint8Array) => Promise<string>
+}
+
+/**
+ * The wallet hands control back while its own screen is still closing. Android blocks network access for apps in
+ * the background, so a request sent at that moment fails. Wait until this app is in front again (at most 5 s).
+ */
+function untilForeground(timeoutMs = 5000): Promise<void> {
+  if (AppState.currentState === 'active') return Promise.resolve()
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer)
+      sub.remove()
+      resolve()
+    }
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && done())
+    const timer = setTimeout(done, timeoutMs)
+  })
+}
+
+async function returning<T>(result: T): Promise<T> {
+  await untilForeground()
+  return result
 }
 
 const SeekerWalletContext = createContext<SeekerWalletContextValue>({} as SeekerWalletContextValue)
@@ -87,7 +110,7 @@ export function SeekerWalletProvider({
       chain,
       client,
       async connect() {
-        const next = await (await seeker()).connect()
+        const next = await returning(await (await seeker()).connect())
         await setAuthorization(next)
         return toAccount(next)!
       },
@@ -107,23 +130,23 @@ export function SeekerWalletProvider({
           compileTransaction,
         )
         const payload = new Uint8Array(getTransactionEncoder().encode(transaction))
-        const [signature] = await (await seeker()).signAndSendTransactions([payload])
+        const [signature] = await returning(await (await seeker()).signAndSendTransactions([payload]))
         return getBase58Decoder().decode(signature)
       },
       async signIn(payload) {
         const client = await seeker()
-        const result = await client.signIn(payload)
+        const result = await returning(await client.signIn(payload))
         await setAuthorization(await client.restore())
         return result
       },
       async signAndSendSerialized(transaction) {
         connected()
-        const [signature] = await (await seeker()).signAndSendTransactions([transaction])
+        const [signature] = await returning(await (await seeker()).signAndSendTransactions([transaction]))
         return getBase58Decoder().decode(signature)
       },
       async signMessages(message) {
         const { address } = connected()
-        const [signed] = await (await seeker()).signMessages([address], [message])
+        const [signed] = await returning(await (await seeker()).signMessages([address], [message]))
         if (!signed) throw new Error('The wallet returned no signature.')
         // Mobile Wallet Adapter returns the signed payload: the message followed by the 64-byte Ed25519 signature.
         return signed.length > 64 ? signed.slice(signed.length - 64) : signed

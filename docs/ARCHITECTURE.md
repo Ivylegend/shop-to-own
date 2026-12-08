@@ -20,7 +20,9 @@
 ## Why a server
 
 - **No keys in the APK.** The CoinGecko key and any private RPC URL live only in the server's environment
-  (Dokploy). The app knows one public HTTPS URL, `EXPO_PUBLIC_API_URL`.
+  (Dokploy). The app knows one public URL, `EXPO_PUBLIC_API_URL`. The current
+  deployment uses Dokploy's generated `sslip.io` domain over plain HTTP; the app allows cleartext to that host only.
+  An HTTPS domain is the better setup (see DEPLOY-DOKPLOY.md).
 - **Narrow surface.** The server exposes only the routes the app needs, validates every input with Zod, and
   refuses to quote or build swaps for any mint that is not a Solana version of the requested company
   according to live CoinGecko data. The RPC proxy forwards read-only methods only; sending happens in the wallet.

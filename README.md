@@ -162,7 +162,8 @@ Install Fake Wallet on the emulator to test the wallet flow (see above).
    keyPassword=...
    ```
 
-3. Set `EXPO_PUBLIC_API_URL` in `app/.env` to the deployed HTTPS server, then:
+3. Set `EXPO_PUBLIC_API_URL` in `app/.env` to the deployed server, then run `npx expo prebuild --platform android`
+   and:
 
    ```bash
    cd app/android && ./gradlew assembleRelease
@@ -170,6 +171,10 @@ Install Fake Wallet on the emulator to test the wallet flow (see above).
 
    The APK is written to `app/android/app/build/outputs/apk/release/app-release.apk`. Without
    `keystore.properties` the build falls back to the debug key; never publish such an APK.
+
+   If the URL is plain `http://` (the published build uses Dokploy's generated `sslip.io` domain, which has no
+   certificate), the config plugin `app/plugins/with-cleartext-api-host.js` allows HTTP to that one host only;
+   every other host stays HTTPS-only. Moving the API to an HTTPS domain removes the exception automatically.
 
    Keep the keystore and its passwords backed up. The dApp Store only accepts updates signed with the same key.
 

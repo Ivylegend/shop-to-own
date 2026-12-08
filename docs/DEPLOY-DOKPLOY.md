@@ -40,6 +40,14 @@ Save. Dokploy injects these at runtime; they are not baked into the image.
 
 ## 3. Domain and HTTPS
 
+Current deployment: project **Shop to Own**, application `api`, Git provider (public repo URL, branch `main`,
+build path `/server`, Dockerfile), generated domain
+`http://shop-to-own-api-tejgdx-d94437-189-105-50-11.sslip.io` on port 8787. `sslip.io` domains are HTTP only.
+Auto-deploy needs the Deployments tab's webhook URL added in GitHub; until then, click **Deploy** after a push.
+
+To move to HTTPS: add an A record for a subdomain pointing at the Dokploy server, add it as below, set the new
+`https://` URL in `app/.env`, and rebuild the APK.
+
 Application → **Domains** → *Add Domain*:
 
 - Host: the domain from step 0

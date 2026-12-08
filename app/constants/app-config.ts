@@ -3,7 +3,8 @@ import { createSolanaMainnet, SolanaCluster } from '@wallet-ui/react-native-kit'
 
 /**
  * The API base URL is public (it is not a secret) and is baked into the build from
- * EXPO_PUBLIC_API_URL. Release builds must point at the deployed HTTPS server.
+ * EXPO_PUBLIC_API_URL. Release builds point at the deployed server.
+ * A plain http:// host is allowed by plugins/with-cleartext-api-host.js (that host only).
  */
 const apiUrl = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8787').replace(/\/+$/, '')
 

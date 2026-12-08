@@ -54,7 +54,8 @@
           "recordAudioAndroid": false
         }
       ],
-      "./plugins/with-release-signing"
+      "./plugins/with-release-signing",
+      "./plugins/with-cleartext-api-host"
     ],
     "experiments": {
       "reactCompiler": true,

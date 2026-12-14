@@ -5,6 +5,7 @@ import { ZodError } from 'zod'
 import { CoinGecko } from './adapters/coingecko.js'
 import { Jupiter } from './adapters/jupiter.js'
 import { OpenFoodFacts } from './adapters/openfoodfacts.js'
+import { Seeker } from './adapters/seeker.js'
 import { SolanaRpc } from './adapters/solana-rpc.js'
 import type { Config } from './config.js'
 import { loadBrands, type BrandEntry } from './domain/brands.js'
@@ -20,6 +21,7 @@ export interface Deps {
   off: OpenFoodFacts
   jupiter: Jupiter
   rpc: SolanaRpc
+  seeker: Seeker
   brands: BrandEntry[]
   ownership: ReturnType<typeof loadOwnership>
   startedAt: number
@@ -34,6 +36,7 @@ export function createDeps(config: Config, fetchImpl: FetchLike = fetch): Deps {
     off: new OpenFoodFacts(config.OFF_BASE_URL, cache, fetchImpl),
     jupiter: new Jupiter(config.JUPITER_BASE_URL, config.JUPITER_API_KEY, fetchImpl),
     rpc: new SolanaRpc(config.SOLANA_RPC_URL, fetchImpl),
+    seeker: new Seeker(config.SOLANA_RPC_URL, cache),
     brands: loadBrands(),
     ownership: loadOwnership(),
     startedAt: Date.now(),

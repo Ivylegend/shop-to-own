@@ -18,7 +18,9 @@ export function Receipt({ quote, simulatedSolSpent }: { quote: Quote; simulatedS
       <TornEdge />
       <View
         style={{
-          backgroundColor: color.paperDeep,
+          backgroundColor: color.surface,
+          borderBottomLeftRadius: 4,
+          borderBottomRightRadius: 4,
           paddingHorizontal: space[5],
           paddingTop: space[4],
           paddingBottom: space[5],
@@ -33,7 +35,13 @@ export function Receipt({ quote, simulatedSolSpent }: { quote: Quote; simulatedS
         <Dashed />
         <Line
           label={`You pay in ${quote.pay}`}
-          value={quote.pay === 'USDC' ? usd(quote.payAmount) : `${quote.payAmount.toFixed(4)} SOL`}
+          value={
+            quote.pay === 'USDC'
+              ? usd(quote.payAmount)
+              : quote.pay === 'SOL'
+                ? `${quote.payAmount.toFixed(4)} SOL`
+                : `${quote.payAmount.toFixed(2)} SKR`
+          }
         />
         <Line
           label={exactSetup != null ? 'Network fee and any account deposit' : 'Network fee'}
@@ -94,7 +102,7 @@ function TornEdge() {
     <View style={{ height: h }} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
       {w ? (
         <Svg width={w} height={h + 1}>
-          <Path d={d} fill={color.paperDeep} />
+          <Path d={d} fill={color.surface} />
         </Svg>
       ) : null}
     </View>

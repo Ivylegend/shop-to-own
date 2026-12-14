@@ -119,7 +119,7 @@ export interface AssetResult {
   ownership: Ownership
 }
 
-export type PayAsset = 'USDC' | 'SOL'
+export type PayAsset = 'USDC' | 'SOL' | 'SKR'
 
 export interface Cost {
   spendUsd: number
@@ -183,4 +183,46 @@ export interface Holdings {
   solPriceUsd: number | null
   usdc: number
   positions: Position[]
+}
+
+export type ReceiveAsset = 'USDC' | 'SOL'
+
+export interface SellQuote {
+  company: string
+  rwaId: string
+  symbol: string
+  issuerName: string | null
+  mint: string
+  receive: ReceiveAsset
+  percent: number
+  holdingTokens: number
+  sellTokens: number
+  sellValueUsd: number | null
+  receiveAmount: number
+  receiveUsd: number
+  minReceiveAmount: number
+  minReceiveUsd: number
+  priceImpactPct: number
+  networkFeeUsd: number
+  slippagePct: number
+  route: string[]
+}
+
+export interface SellSwap extends SellQuote {
+  transaction: string
+  lastValidBlockHeight: number
+  simulation: Omit<Simulation, 'solSpent'>
+}
+
+export interface Identity {
+  owner: string
+  skr: { name: string; primary: boolean } | null
+}
+
+export interface VerifyResult {
+  verified: boolean
+  reason?: string
+  verifiedAt?: string
+  /** null when the Genesis Token lookup could not run; never read that as "not a Seeker". */
+  seeker?: { genesisToken: boolean; devices: number } | null
 }

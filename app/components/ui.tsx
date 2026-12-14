@@ -101,8 +101,8 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        kind === 'primary' && { backgroundColor: pressed ? color.accentPressed : color.accent },
-        kind === 'secondary' && [styles.buttonSecondary, pressed && { backgroundColor: color.paperDeep }],
+        kind === 'primary' && [styles.buttonPrimary, { backgroundColor: pressed ? color.accentPressed : color.accent }],
+        kind === 'secondary' && [styles.buttonSecondary, pressed && { backgroundColor: color.accentWash }],
         kind === 'quiet' && [styles.buttonQuiet, pressed && { backgroundColor: color.paperDeep }],
         inactive && { opacity: 0.45 },
       ]}
@@ -114,7 +114,7 @@ export function Button({
           maxFontSizeMultiplier={1.4}
           style={[
             type.button,
-            { color: kind === 'primary' ? color.onAccent : kind === 'quiet' ? color.accent : color.ink },
+            { color: kind === 'primary' ? color.onAccent : color.accent },
           ]}
         >
           {title}
@@ -216,17 +216,45 @@ export function Picture({
   )
 }
 
-export function Notice({ children, tone = 'caution' }: PropsWithChildren<{ tone?: 'caution' | 'neutral' }>) {
+export function Notice({
+  children,
+  tone = 'caution',
+}: PropsWithChildren<{ tone?: 'caution' | 'neutral' | 'positive' | 'danger' }>) {
+  const bg = { caution: color.cautionWash, neutral: color.surface, positive: color.accentWash, danger: color.downWash }[tone]
   return (
     <View
       style={{
-        backgroundColor: tone === 'caution' ? color.cautionWash : color.paperDeep,
-        borderRadius: radius.control,
+        backgroundColor: bg,
+        borderRadius: radius.card,
         padding: space[4],
         gap: space[1],
+        borderWidth: tone === 'neutral' ? hairline : 0,
+        borderColor: color.hairline,
       }}
     >
       {children}
+    </View>
+  )
+}
+
+/** A white card that lifts grouped content off the page. */
+export function Card({ children, style }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
+  return <View style={[styles.card, style]}>{children}</View>
+}
+
+/** A small rounded label, for states like "Tradable" or "Seeker owner". */
+export function Badge({ label, tone = 'positive' }: { label: string; tone?: 'positive' | 'caution' | 'highlight' | 'muted' }) {
+  const palette = {
+    positive: { bg: color.accentWash, fg: color.accent },
+    caution: { bg: color.cautionWash, fg: color.caution },
+    highlight: { bg: '#FFF4D6', fg: '#7A4E00' },
+    muted: { bg: color.paperDeep, fg: color.inkSoft },
+  }[tone]
+  return (
+    <View style={{ alignSelf: 'flex-start', backgroundColor: palette.bg, borderRadius: radius.round, paddingHorizontal: space[3], paddingVertical: 3 }}>
+      <Text maxFontSizeMultiplier={1.4} style={[type.caption, { fontFamily: font.sansMedium, color: palette.fg }]}>
+        {label}
+      </Text>
     </View>
   )
 }
@@ -334,8 +362,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: space[5],
   },
-  buttonSecondary: { borderWidth: hairline, borderColor: color.ink },
+  buttonSecondary: { borderWidth: 1.5, borderColor: color.accent, backgroundColor: color.surface },
   buttonQuiet: {},
+  buttonPrimary: {
+    shadowColor: color.accent,
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 3,
+  },
   row: {
     minHeight: touch + space[4],
     paddingVertical: space[3],
@@ -344,6 +379,13 @@ const styles = StyleSheet.create({
     gap: space[4],
     borderBottomWidth: hairline,
     borderBottomColor: color.hairline,
+  },
+  card: {
+    backgroundColor: color.surface,
+    borderRadius: radius.card,
+    borderWidth: hairline,
+    borderColor: color.hairline,
+    padding: space[4],
   },
   line: { flexDirection: 'row', alignItems: 'baseline', paddingVertical: space[2], gap: space[4] },
   state: { flex: 1, paddingVertical: space[16], gap: space[3], alignItems: 'center', justifyContent: 'center' },

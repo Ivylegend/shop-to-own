@@ -66,21 +66,32 @@ export class SolanaRpc {
     return res.value
   }
 
-  /** Token balances (UI amounts) keyed by mint, across both SPL token programs. */
-  async tokenBalances(owner: string): Promise<Map<string, number>> {
-    const out = new Map<string, number>()
+  /** Exact token holdings keyed by mint (raw base units and decimals), across both SPL token programs. */
+  async tokenHoldings(owner: string): Promise<Map<string, { raw: bigint; decimals: number }>> {
+    const out = new Map<string, { raw: bigint; decimals: number }>()
     for (const programId of [TOKEN_PROGRAM, TOKEN_2022_PROGRAM]) {
       const res = await this.call<{
         value: Array<{
           account: {
-            data: { parsed: { info: { mint: string; tokenAmount: { uiAmount: number | null } } } }
+            data: { parsed: { info: { mint: string; tokenAmount: { amount: string; decimals: number } } } }
           }
         }>
       }>('getTokenAccountsByOwner', [owner, { programId }, { encoding: 'jsonParsed', commitment: 'confirmed' }])
       for (const acc of res.value) {
-        const info = acc.account.data.parsed.info
-        out.set(info.mint, (out.get(info.mint) ?? 0) + (info.tokenAmount.uiAmount ?? 0))
+        const { mint, tokenAmount } = acc.account.data.parsed.info
+        const prev = out.get(mint)
+        out.set(mint, { raw: (prev?.raw ?? 0n) + BigInt(tokenAmount.amount), decimals: tokenAmount.decimals })
       }
+    }
+    return out
+  }
+
+  /** Token balances (UI amounts) keyed by mint, across both SPL token programs. */
+  async tokenBalances(owner: string): Promise<Map<string, number>> {
+    const out = new Map<string, number>()
+    for (const [mint, h] of await this.tokenHoldings(owner)) {
+      const div = 10n ** BigInt(h.decimals)
+      out.set(mint, Number(h.raw / div) + Number(h.raw % div) / Number(div))
     }
     return out
   }
@@ -118,7 +129,7 @@ export class SolanaRpc {
 export function describeSimError(err: unknown, logs: string[]): string {
   const text = `${JSON.stringify(err)} ${logs.join(' ')}`.toLowerCase()
   if (text.includes('insufficient funds') || text.includes('insufficient lamports'))
-    return 'The wallet does not hold enough funds for this purchase.'
+    return 'The wallet does not hold enough funds for this trade, including the network fee.'
   if (text.includes('accountnotfound') || text.includes('could not find account'))
     return 'The wallet has no balance of the token being spent yet.'
   if (text.includes('slippage') || text.includes('0x1771')) return 'The price moved more than allowed. Try again.'

@@ -40,13 +40,18 @@ describe('ed25519 wallet proof', () => {
 
   it('runs the challenge flow once per nonce', async () => {
     const app = Fastify()
-    await authRoutes(app)
+    const seekerCalls: string[] = []
+    const deps = { seeker: { genesisTokens: async (o: string) => (seekerCalls.push(o), ['SgtMint1111111111111111111111111111111111111']) } }
+    await authRoutes(app, deps as never)
     const w = wallet()
     const ch = (await app.inject({ method: 'POST', url: '/v1/auth/challenge', payload: { owner: w.address } })).json().data
     expect(ch.message).toContain(w.address)
     const signature = sign(null, Buffer.from(ch.message), w.privateKey).toString('base64')
     const ok = (await app.inject({ method: 'POST', url: '/v1/auth/verify', payload: { owner: w.address, nonce: ch.nonce, signature } })).json()
     expect(ok.data.verified).toBe(true)
+    // The Genesis Token is looked up for the address whose signature was just verified, and only after it was.
+    expect(seekerCalls).toEqual([w.address])
+    expect(ok.data.seeker).toEqual({ genesisToken: true, devices: 1 })
     const replay = (await app.inject({ method: 'POST', url: '/v1/auth/verify', payload: { owner: w.address, nonce: ch.nonce, signature } })).json()
     expect(replay.data.verified).toBe(false)
     await app.close()

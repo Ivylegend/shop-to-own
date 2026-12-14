@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import type { Deps } from '../app.js'
-import { authRoutes } from './auth.js'
+import { authRoutes, identityRoutes } from './auth.js'
 import { catalogRoutes } from './catalog.js'
 import { tradeRoutes } from './trade.js'
 
@@ -13,5 +13,6 @@ export async function registerRoutes(app: FastifyInstance, deps: Deps) {
   }))
   await catalogRoutes(app, deps)
   await tradeRoutes(app, deps)
-  await authRoutes(app)
+  await authRoutes(app, deps)
+  await identityRoutes(app, deps)
 }

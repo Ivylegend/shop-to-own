@@ -1,5 +1,7 @@
 export const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 export const SOL_MINT = 'So11111111111111111111111111111111111111112'
+/** SKR, the Solana Mobile / Seeker ecosystem token (verified on Jupiter). */
+export const SKR_MINT = 'SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3'
 export const LAMPORTS_PER_SOL = 1_000_000_000
 
 /** Base fee per signature on Solana. */
@@ -15,6 +17,7 @@ export const TOKEN_ACCOUNT_RENT_ESTIMATE_LAMPORTS = 2_500_000
 export const PAY_ASSETS = {
   USDC: { mint: USDC_MINT, decimals: 6, symbol: 'USDC' },
   SOL: { mint: SOL_MINT, decimals: 9, symbol: 'SOL' },
+  SKR: { mint: SKR_MINT, decimals: 6, symbol: 'SKR' },
 } as const
 export type PayAsset = keyof typeof PAY_ASSETS
 

@@ -18,7 +18,7 @@ const tradeInput = z.object({
   rwaId: z.string().regex(/^[a-z0-9-]{2,80}$/),
   mint: address,
   amountUsd: z.coerce.number().min(MIN_SPEND_USD).max(MAX_SPEND_USD),
-  pay: z.enum(['USDC', 'SOL']).default('USDC'),
+  pay: z.enum(['USDC', 'SOL', 'SKR']).default('USDC'),
   owner: address.optional(),
 })
 type TradeInput = z.infer<typeof tradeInput>
@@ -31,7 +31,7 @@ async function prepareTrade(deps: Deps, input: TradeInput) {
 
   const pay = PAY_ASSETS[input.pay]
   const [prices, token, balances] = await Promise.all([
-    deps.cg.solanaPrices([input.mint, SOL_MINT]),
+    deps.cg.solanaPrices([...new Set([input.mint, SOL_MINT, pay.mint])]),
     deps.cg.solanaToken(input.mint),
     input.owner ? deps.rpc.tokenBalances(input.owner).catch(() => null) : Promise.resolve(null),
   ])
@@ -40,8 +40,9 @@ async function prepareTrade(deps: Deps, input: TradeInput) {
   if (token?.decimals == null) throw new BadRequestError('Token details are unavailable right now. Try again shortly.')
   const tokenPrice = prices.get(input.mint)?.priceUsd ?? version.priceUsd
 
-  const inAmount =
-    input.pay === 'USDC' ? toBaseUnits(input.amountUsd, pay.decimals) : toBaseUnits(input.amountUsd / solPrice, pay.decimals)
+  const payPrice = input.pay === 'USDC' ? 1 : input.pay === 'SOL' ? solPrice : prices.get(pay.mint)?.priceUsd
+  if (!payPrice) throw new BadRequestError(`${pay.symbol} price is unavailable right now. Try again shortly.`)
+  const inAmount = toBaseUnits(input.amountUsd / payPrice, pay.decimals)
 
   const quote = await deps.jupiter.quote({
     inputMint: pay.mint,
@@ -82,7 +83,89 @@ function quoteView(t: Awaited<ReturnType<typeof prepareTrade>>, input: TradeInpu
   }
 }
 
+const sellInput = z.object({
+  mint: address,
+  owner: address,
+  /** Share of the holding to sell, in percent. 100 sells the exact full balance. */
+  percent: z.coerce.number().int().min(1).max(100),
+  receive: z.enum(['USDC', 'SOL']).default('USDC'),
+})
+type SellInput = z.infer<typeof sellInput>
+
+/** Builds a sale quote for a tokenized stock the wallet holds. Only tokens of companies this app maps can be sold here. */
+async function prepareSell(deps: Deps, input: SellInput) {
+  const index = await knownMints(deps)
+  const meta = index.get(input.mint)
+  if (!meta) throw new NotFoundError('Shop to Own can only sell tokenized stocks it lists')
+  const holdings = await deps.rpc.tokenHoldings(input.owner)
+  const held = holdings.get(input.mint)
+  if (!held || held.raw === 0n) throw new BadRequestError(`This wallet holds no ${meta.symbol}`)
+  const amount = input.percent === 100 ? held.raw : (held.raw * BigInt(input.percent)) / 100n
+  if (amount === 0n) throw new BadRequestError('That is too small an amount to sell. Choose a larger share.')
+
+  const receive = PAY_ASSETS[input.receive]
+  const prices = await deps.cg.solanaPrices([input.mint, SOL_MINT])
+  const solPrice = prices.get(SOL_MINT)?.priceUsd
+  if (!solPrice) throw new BadRequestError('SOL price is unavailable right now. Try again shortly.')
+  const quote = await deps.jupiter.quote({ inputMint: input.mint, outputMint: receive.mint, amount, slippageBps: SLIPPAGE_BPS })
+  if (!quote) throw new BadRequestError('No route is available to sell this token right now')
+
+  const company = deps.brands.find((b) => b.rwaId === meta.rwaId)?.company ?? meta.name
+  return { meta, company, held, amount, quote, solPrice, tokenPrice: prices.get(input.mint)?.priceUsd ?? null }
+}
+
+function sellView(t: Awaited<ReturnType<typeof prepareSell>>, input: SellInput, priorityFeeLamports = 0) {
+  const receive = PAY_ASSETS[input.receive]
+  const receiveUsdPrice = input.receive === 'USDC' ? 1 : t.solPrice
+  const sellTokens = fromBaseUnits(t.amount, t.held.decimals)
+  const receiveAmount = fromBaseUnits(t.quote.outAmount, receive.decimals)
+  const minReceiveAmount = fromBaseUnits(t.quote.otherAmountThreshold, receive.decimals)
+  return {
+    company: t.company,
+    rwaId: t.meta.rwaId,
+    symbol: t.meta.symbol,
+    issuerName: t.meta.issuerName,
+    mint: input.mint,
+    receive: input.receive,
+    percent: input.percent,
+    holdingTokens: fromBaseUnits(t.held.raw, t.held.decimals),
+    sellTokens,
+    sellValueUsd: t.tokenPrice === null ? null : sellTokens * t.tokenPrice,
+    receiveAmount,
+    receiveUsd: receiveAmount * receiveUsdPrice,
+    minReceiveAmount,
+    minReceiveUsd: minReceiveAmount * receiveUsdPrice,
+    priceImpactPct: Number(t.quote.priceImpactPct) * 100,
+    networkFeeUsd: ((5_000 + priorityFeeLamports) / LAMPORTS_PER_SOL) * t.solPrice,
+    slippagePct: SLIPPAGE_BPS / 100,
+    route: t.quote.routePlan.map((r) => r.swapInfo.label ?? 'Pool').filter(Boolean),
+  }
+}
+
 export async function tradeRoutes(app: FastifyInstance, deps: Deps) {
+  app.get('/v1/sell/quote', async (req) => {
+    const input = sellInput.parse(req.query)
+    const t = await prepareSell(deps, input)
+    return envelope(sellView(t, input), [COINGECKO_ATTRIBUTION, JUPITER_ATTRIBUTION])
+  })
+
+  /** Builds the real Jupiter swap that sells the token from the owner's wallet, and simulates it on mainnet. Nothing is signed here. */
+  app.post('/v1/sell/swap', async (req) => {
+    const input = sellInput.parse(req.body)
+    const t = await prepareSell(deps, input)
+    const swap = await deps.jupiter.swap(t.quote, input.owner)
+    const simulation = await deps.rpc.simulate(swap.swapTransaction, input.owner)
+    return envelope(
+      {
+        ...sellView(t, input, swap.prioritizationFeeLamports ?? 0),
+        transaction: swap.swapTransaction,
+        lastValidBlockHeight: swap.lastValidBlockHeight,
+        simulation,
+      },
+      [COINGECKO_ATTRIBUTION, JUPITER_ATTRIBUTION],
+    )
+  })
+
   app.get('/v1/quote', async (req) => {
     const input = tradeInput.parse(req.query)
     const t = await prepareTrade(deps, input)
@@ -112,7 +195,7 @@ export async function tradeRoutes(app: FastifyInstance, deps: Deps) {
         ? lamportsBefore !== null
           ? lamportsBefore / LAMPORTS_PER_SOL
           : null
-        : (t.balances?.get(PAY_ASSETS.USDC.mint) ?? (t.balances ? 0 : null))
+        : (t.balances?.get(PAY_ASSETS[input.pay].mint) ?? (t.balances ? 0 : null))
 
     return envelope(
       {

@@ -1,5 +1,6 @@
 import { createPublicKey, randomBytes, verify } from 'node:crypto'
 import type { FastifyInstance } from 'fastify'
+import type { Deps } from '../app.js'
 import { z } from 'zod'
 import { BadRequestError } from '../lib/http.js'
 import { envelope } from './envelope.js'
@@ -52,7 +53,7 @@ export function verifyEd25519(owner: string, message: Uint8Array, signature: Uin
  * Proof of wallet ownership: the server issues a one-time message, the wallet signs it through
  * Mobile Wallet Adapter, and the server checks the Ed25519 signature against the address.
  */
-export async function authRoutes(app: FastifyInstance) {
+export async function authRoutes(app: FastifyInstance, deps: Deps) {
   const challenges = new Map<string, { owner: string; message: string; expiresAt: number }>()
 
   const sweep = () => {
@@ -80,11 +81,28 @@ export async function authRoutes(app: FastifyInstance) {
       return envelope({ verified: false, reason: 'The challenge expired or does not match this wallet. Try again.' }, [])
     }
     const verified = verifyEd25519(body.owner, new TextEncoder().encode(challenge.message), Buffer.from(body.signature, 'base64'))
+    if (!verified) return envelope({ verified: false, reason: 'The signature does not match this wallet.' }, [])
+
+    // The signature was just checked against this address, so the Seeker Genesis Token lookup is bound to it.
+    // A failed lookup is reported as unknown (null), never as "not a Seeker".
+    const genesisTokens = await deps.seeker.genesisTokens(body.owner).catch(() => null)
     return envelope(
-      verified
-        ? { verified: true, owner: body.owner, verifiedAt: new Date().toISOString() }
-        : { verified: false, reason: 'The signature does not match this wallet.' },
+      {
+        verified: true,
+        owner: body.owner,
+        verifiedAt: new Date().toISOString(),
+        seeker: genesisTokens === null ? null : { genesisToken: genesisTokens.length > 0, devices: genesisTokens.length },
+      },
       [],
     )
+  })
+}
+
+/** The wallet's .skr name, for display beside its address. */
+export async function identityRoutes(app: FastifyInstance, deps: Deps) {
+  app.get('/v1/identity/:owner', async (req) => {
+    const { owner } = z.object({ owner: address }).parse(req.params)
+    const skr = await deps.seeker.skrName(owner)
+    return envelope({ owner, skr }, [])
   })
 }

@@ -2,11 +2,12 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { router, useLocalSearchParams } from 'expo-router'
 import { toUint8Array } from 'js-base64'
 import { Check } from 'lucide-react-native'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { api, ApiError } from '@/api/client'
 import type { PayAsset, SwapResult } from '@/api/types'
 import { Receipt } from '@/components/receipt'
+import { OutcomeHeader, useSignatureStatus } from '@/components/tx-outcome'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { Button, Credits, ErrorState, Line, Link, Loading, Notice, Rule, Screen, T } from '@/components/ui'
 import { color, hairline, radius, space, touch, type } from '@/constants/theme'
@@ -14,16 +15,21 @@ import { pct, shareAmount, shortAddress, usd } from '@/utils/format'
 import { savePurchase, updatePurchaseStatus } from '@/utils/purchases'
 import { walletErrorMessage } from '@/utils/wallet-errors'
 
-const PRESETS = [5, 10, 25, 50]
+const PRESETS = [1, 2, 5, 10, 25, 50]
+const PAY_OPTIONS: PayAsset[] = ['USDC', 'SOL', 'SKR']
+/** Jupiter transactions carry a recent blockhash; rebuild one older than this before handing it to the wallet. */
+const FRESH_FOR_MS = 20_000
 
 type Stage =
-  { name: 'choose' } | { name: 'review'; swap: SwapResult } | { name: 'sent'; signature: string; swap: SwapResult }
+  | { name: 'choose' }
+  | { name: 'review'; swap: SwapResult; at: number }
+  | { name: 'sent'; signature: string; swap: SwapResult }
 
 export default function BuyScreen() {
   const { rwaId, mint } = useLocalSearchParams<{ rwaId: string; mint: string }>()
   const wallet = useSeekerWallet()
   const owner = wallet.account?.address
-  const [amount, setAmount] = useState(10)
+  const [amount, setAmount] = useState(5)
   const [pay, setPay] = useState<PayAsset>('USDC')
   const [acknowledged, setAcknowledged] = useState(false)
   const [stage, setStage] = useState<Stage>({ name: 'choose' })
@@ -38,13 +44,20 @@ export default function BuyScreen() {
 
   const review = useMutation({
     mutationFn: () => api.swap({ rwaId, mint, amountUsd: amount, pay, owner: owner! }),
-    onSuccess: (res) => setStage({ name: 'review', swap: res.data }),
+    onSuccess: (res) => setStage({ name: 'review', swap: res.data, at: Date.now() }),
   })
 
   const connect = useMutation({ mutationFn: () => wallet.connect() })
 
   const sign = useMutation({
-    mutationFn: async (swap: SwapResult) => {
+    mutationFn: async ({ swap: shown, at }: { swap: SwapResult; at: number }) => {
+      let swap = shown
+      if (Date.now() - at > FRESH_FOR_MS) {
+        // The transaction on screen may be close to expiring. Build and simulate a fresh one first.
+        const fresh = (await api.swap({ rwaId, mint, amountUsd: amount, pay, owner: owner! })).data
+        if (!fresh.simulation.ok) throw new Error(fresh.simulation.error ?? 'The purchase would not go through right now.')
+        swap = fresh
+      }
       const signature = await wallet.signAndSendSerialized(toUint8Array(swap.transaction))
       await savePurchase({
         signature,
@@ -75,12 +88,12 @@ export default function BuyScreen() {
               <Button
                 title="Sign and buy"
                 loading={sign.isPending}
-                onPress={() => sign.mutate(swap)}
+                onPress={() => sign.mutate({ swap, at: stage.at })}
                 accessibilityHint="Opens your wallet to approve this purchase"
               />
               {sign.isError ? (
                 <T variant="small" style={{ color: color.down }}>
-                  {walletErrorMessage(sign.error)}
+                  {sign.error instanceof Error && !('code' in sign.error) ? sign.error.message : walletErrorMessage(sign.error)}
                 </T>
               ) : null}
             </>
@@ -93,12 +106,14 @@ export default function BuyScreen() {
           Review your purchase
         </T>
         <View style={{ marginTop: space[5] }}>
-          <Receipt quote={swap} simulatedSolSpent={pay === 'USDC' ? sim.solSpent : null} />
+          <Receipt quote={swap} simulatedSolSpent={pay !== 'SOL' ? sim.solSpent : null} />
         </View>
         <View style={{ marginTop: space[5] }} accessibilityLiveRegion="polite">
           {sim.ok ? (
-            <Notice tone="neutral">
-              <T variant="smallStrong">Checked on Solana before you sign</T>
+            <Notice tone="positive">
+              <T variant="smallStrong" style={{ color: color.accent }}>
+                Checked on Solana before you sign
+              </T>
               <T variant="small">
                 We ran this exact transaction as a simulation on Solana mainnet and it would succeed. Your wallet will
                 ask you to approve it. Prices can move in the seconds before it lands.
@@ -112,7 +127,13 @@ export default function BuyScreen() {
               <T variant="small">{sim.error}</T>
               <T variant="small">
                 {swap.wallet.payBalance !== null
-                  ? `This wallet holds ${pay === 'USDC' ? usd(swap.wallet.payBalance) + ' in USDC' : swap.wallet.payBalance.toFixed(4) + ' SOL'}. `
+                  ? `This wallet holds ${
+                      pay === 'USDC'
+                        ? usd(swap.wallet.payBalance) + ' in USDC'
+                        : pay === 'SOL'
+                          ? swap.wallet.payBalance.toFixed(4) + ' SOL'
+                          : swap.wallet.payBalance.toFixed(2) + ' SKR'
+                    }. `
                   : ''}
                 Nothing was sent and nothing was signed. Add funds to the wallet, or try a smaller amount.
               </T>
@@ -173,20 +194,29 @@ export default function BuyScreen() {
         Pick a small amount. You can buy part of a share.
       </T>
 
-      <View style={{ flexDirection: 'row', gap: space[2], marginTop: space[5] }} accessibilityRole="radiogroup">
+      <View
+        style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2], marginTop: space[5] }}
+        accessibilityRole="radiogroup"
+      >
         {PRESETS.map((p) => (
-          <Choice key={p} label={`$${p}`} selected={amount === p} onPress={() => setAmount(p)} />
+          <Choice key={p} label={`$${p}`} selected={amount === p} onPress={() => setAmount(p)} third />
         ))}
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], marginTop: space[5] }}>
         <T variant="small">Pay with</T>
         <View style={{ flexDirection: 'row', gap: space[2] }} accessibilityRole="radiogroup">
-          {(['USDC', 'SOL'] as const).map((p) => (
+          {PAY_OPTIONS.map((p) => (
             <Choice key={p} label={p} selected={pay === p} onPress={() => setPay(p)} compact />
           ))}
         </View>
       </View>
+
+      {pay === 'SKR' ? (
+        <T variant="caption" style={{ marginTop: space[2] }}>
+          SKR is the Seeker ecosystem token. Jupiter swaps it for the share in one transaction.
+        </T>
+      ) : null}
 
       <Rule spacing={space[6]} />
 
@@ -241,13 +271,13 @@ export default function BuyScreen() {
                 height: 24,
                 borderRadius: radius.image,
                 borderWidth: 1.5,
-                borderColor: color.ink,
-                backgroundColor: acknowledged ? color.ink : 'transparent',
+                borderColor: acknowledged ? color.accent : color.inkSoft,
+                backgroundColor: acknowledged ? color.accent : color.surface,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              {acknowledged ? <Check size={16} color={color.paper} strokeWidth={2} /> : null}
+              {acknowledged ? <Check size={16} color={color.onAccent} strokeWidth={2.5} /> : null}
             </View>
             <T variant="small" style={{ flex: 1, color: color.ink }}>
               I am allowed to buy this where I live, and I understand this is not financial advice.
@@ -271,11 +301,13 @@ function Choice({
   selected,
   onPress,
   compact,
+  third,
 }: {
   label: string
   selected: boolean
   onPress: () => void
   compact?: boolean
+  third?: boolean
 }) {
   return (
     <Pressable
@@ -283,56 +315,28 @@ function Choice({
       accessibilityState={{ selected }}
       onPress={onPress}
       style={({ pressed }) => ({
-        flex: compact ? undefined : 1,
+        flexGrow: compact ? 0 : 1,
+        flexBasis: third ? '30%' : undefined,
         minHeight: touch,
         paddingHorizontal: space[4],
         borderRadius: radius.control,
-        borderWidth: hairline,
-        borderColor: selected ? color.ink : color.hairline,
-        backgroundColor: selected ? color.ink : pressed ? color.paperDeep : 'transparent',
+        borderWidth: selected ? 1.5 : hairline,
+        borderColor: selected ? color.accent : color.hairline,
+        backgroundColor: selected ? color.accent : pressed ? color.accentWash : color.surface,
         alignItems: 'center',
         justifyContent: 'center',
       })}
     >
-      <T style={[type.money, { color: selected ? color.paper : color.ink }]}>{label}</T>
+      <T style={[type.money, { color: selected ? color.onAccent : color.ink }]}>{label}</T>
     </Pressable>
   )
 }
 
 function Sent({ signature, swap }: { signature: string; swap: SwapResult }) {
-  const [status, setStatus] = useState<'submitted' | 'confirmed' | 'failed'>('submitted')
+  const status = useSignatureStatus(signature, (settled) => {
+    void updatePurchaseStatus(signature, settled)
+  })
 
-  useEffect(() => {
-    let stop = false
-    let tries = 0
-    const tick = async () => {
-      if (stop) return
-      tries++
-      try {
-        const s = await api.signatureStatus(signature)
-        if (s?.err) {
-          setStatus('failed')
-          await updatePurchaseStatus(signature, 'failed')
-          return
-        }
-        if (s?.confirmationStatus === 'confirmed' || s?.confirmationStatus === 'finalized') {
-          setStatus('confirmed')
-          await updatePurchaseStatus(signature, 'confirmed')
-          return
-        }
-      } catch {
-        // Keep polling; the network can be slow.
-      }
-      if (tries < 30) setTimeout(tick, 2000)
-    }
-    tick()
-    return () => {
-      stop = true
-    }
-  }, [signature])
-
-  const title =
-    status === 'confirmed' ? 'You own a slice' : status === 'failed' ? 'The purchase failed' : 'Purchase sent'
   return (
     <Screen
       back={false}
@@ -343,17 +347,18 @@ function Sent({ signature, swap }: { signature: string; swap: SwapResult }) {
         </>
       }
     >
-      <View style={{ marginTop: space[10], gap: space[3] }} accessibilityLiveRegion="polite">
-        <T variant="display">{title}</T>
-        <T variant="body" style={{ color: color.inkSoft }}>
-          {status === 'confirmed'
+      <OutcomeHeader
+        status={status}
+        title={status === 'confirmed' ? 'You own a slice' : status === 'failed' ? 'The purchase failed' : 'Purchase sent'}
+        body={
+          status === 'confirmed'
             ? `About ${shareAmount(swap.cost.receiveTokens)} of ${swap.company} (${swap.symbol}) is now in your wallet.`
             : status === 'failed'
               ? 'The network rejected the transaction, usually because the price moved too far. No tokens were bought; only the network fee was spent.'
-              : 'Your wallet sent the transaction. Waiting for Solana to confirm it, which usually takes a few seconds.'}
-        </T>
-        {status === 'submitted' ? <Loading label="Waiting for confirmation" /> : null}
-      </View>
+              : 'Your wallet sent the transaction. Waiting for Solana to confirm it, which usually takes a few seconds.'
+        }
+      />
+      {status === 'submitted' ? <Loading label="Waiting for confirmation" /> : null}
       <Rule spacing={space[6]} />
       <Line label="Transaction" value={shortAddress(signature, 6)} />
       <Link url={`https://solscan.io/tx/${signature}`}>View on Solscan</Link>

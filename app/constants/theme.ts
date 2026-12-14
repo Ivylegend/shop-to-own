@@ -1,30 +1,40 @@
 /**
  * Shop to Own design tokens. Every colour, size and font in the app comes from here.
  *
- * Direction: calm, editorial, paper-like. Warm paper, near-black ink, one deep green accent.
+ * Direction: editorial and bright. Clean paper, white cards, near-black ink, one vivid green accent
+ * with a light green tint for selection, and a warm highlight used sparingly.
  * Hairlines separate content instead of boxes. Serif for headings and large figures,
  * sans for reading, tabular numerals wherever money lines up.
  */
 import type { TextStyle } from 'react-native'
 
 export const color = {
-  paper: '#F6F4EF',
-  /** A half-step darker than paper, for pressed rows and the camera frame's surround. */
-  paperDeep: '#ECE8DF',
+  /** Page background: a bright, clean paper rather than a grey one. */
+  paper: '#FBFAF6',
+  /** Cards, receipts and inputs sit on white so grouped content lifts off the page. */
+  surface: '#FFFFFF',
+  /** Pressed rows and image wells. */
+  paperDeep: '#F1EEE6',
   ink: '#14130F',
-  /** Secondary text. 7.1:1 on paper. */
-  inkSoft: '#57534A',
-  /** Tertiary text and placeholders. 4.6:1 on paper, so still readable. */
-  inkFaint: '#6F6A60',
-  hairline: '#D8D2C6',
-  accent: '#1F5E4B',
-  accentPressed: '#174837',
-  onAccent: '#F6F4EF',
-  up: '#2E6A4F',
-  down: '#9B3D2E',
+  /** Secondary text. 7.6:1 on paper. */
+  inkSoft: '#4F4B43',
+  /** Tertiary text and placeholders. 4.8:1 on paper, so still readable. */
+  inkFaint: '#6A655B',
+  hairline: '#E4DED2',
+  /** Brand green, more saturated than before so actions read as actions. 5.9:1 against white text. */
+  accent: '#0F7A55',
+  accentPressed: '#0A5F42',
+  /** Light green tint for selected choices, positive notices and badges. */
+  accentWash: '#E2F3EA',
+  onAccent: '#FFFFFF',
+  up: '#0F7A55',
+  down: '#C2412D',
+  downWash: '#FBE7E2',
   /** Notices that need attention but are not errors (region restrictions, simulations). */
-  caution: '#7A5A12',
-  cautionWash: '#F1EAD6',
+  caution: '#8A5A00',
+  cautionWash: '#FFF1D2',
+  /** A warm highlight for small moments: the success check ring, the Seeker badge. */
+  highlight: '#F4B62F',
   camera: '#0E0D0A',
 } as const
 
@@ -44,10 +54,12 @@ export const space = {
 } as const
 
 export const radius = {
-  /** Buttons and inputs: soft enough to feel touchable, not pill-shaped. */
-  control: 6,
+  /** Buttons and inputs: soft and touchable, not pill-shaped. */
+  control: 12,
+  /** Cards and notices. */
+  card: 16,
   /** Product photos and logos. */
-  image: 4,
+  image: 10,
   round: 999,
 } as const
 

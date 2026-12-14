@@ -5,13 +5,15 @@ import { fromUint8Array } from 'js-base64'
 import { View } from 'react-native'
 import { api } from '@/api/client'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { Button, Credits, ErrorState, Line, Link, Loading, Notice, Row, Rule, Screen, T } from '@/components/ui'
+import { Badge, Button, Card, Credits, ErrorState, Line, Link, Loading, Notice, Row, Rule, Screen, T } from '@/components/ui'
 import { color, space } from '@/constants/theme'
 import { shareAmount, shortAddress, usd } from '@/utils/format'
 import { listPurchases } from '@/utils/purchases'
 import { walletErrorMessage } from '@/utils/wallet-errors'
 
 const verifiedKey = (address: string) => `shop-to-own:verified:${address}`
+/** Result of the server's Seeker Genesis Token check, saved after a verified signature. */
+const seekerKey = (address: string) => `shop-to-own:seeker:${address}`
 
 export default function WalletScreen() {
   const wallet = useSeekerWallet()
@@ -22,6 +24,20 @@ export default function WalletScreen() {
     queryKey: ['verified', address],
     queryFn: async () => (address ? await AsyncStorage.getItem(verifiedKey(address)).catch(() => null) : null),
     enabled: !!address,
+  })
+  const seeker = useQuery({
+    queryKey: ['seeker', address],
+    queryFn: async () => {
+      const raw = address ? await AsyncStorage.getItem(seekerKey(address)).catch(() => null) : null
+      return raw ? (JSON.parse(raw) as { genesisToken: boolean; devices: number } | null) : null
+    },
+    enabled: !!address,
+  })
+  const identity = useQuery({
+    queryKey: ['identity', address],
+    queryFn: () => api.identity(address!),
+    enabled: !!address,
+    staleTime: 60 * 60_000,
   })
 
   const connect = useMutation({ mutationFn: () => wallet.connect() })
@@ -35,14 +51,18 @@ export default function WalletScreen() {
       const { data } = await api.verify({ owner, nonce: challenge.nonce, signature: fromUint8Array(signed) })
       if (!data.verified) throw new Error(data.reason ?? 'The signature could not be verified.')
       await AsyncStorage.setItem(verifiedKey(owner), data.verifiedAt ?? new Date().toISOString())
+      if (data.seeker) await AsyncStorage.setItem(seekerKey(owner), JSON.stringify(data.seeker))
       return data
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['verified', address] }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['verified', address] })
+      void qc.invalidateQueries({ queryKey: ['seeker', address] })
+    },
   })
 
   const disconnect = useMutation({
     mutationFn: async () => {
-      if (address) await AsyncStorage.removeItem(verifiedKey(address)).catch(() => {})
+      if (address) await AsyncStorage.multiRemove([verifiedKey(address), seekerKey(address)]).catch(() => {})
       await wallet.disconnect()
     },
   })
@@ -93,14 +113,33 @@ export default function WalletScreen() {
       <T variant="title" accessibilityRole="header">
         Your wallet
       </T>
-      <View style={{ marginTop: space[4] }}>
+      <Card style={{ marginTop: space[4] }}>
+        {identity.data?.data.skr ? (
+          <T variant="heading" style={{ marginBottom: space[1] }}>
+            {identity.data.data.skr.name}
+          </T>
+        ) : null}
         <Line label="Address" value={shortAddress(address, 6)} />
         <Line
           label="Ownership"
           value={verified.data ? 'Confirmed by signature' : 'Not confirmed yet'}
           tone={verified.data ? 'up' : undefined}
         />
-      </View>
+        {verified.data ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[2] }}>
+            <T variant="small" style={{ flex: 1 }}>
+              Seeker Genesis Token
+            </T>
+            {seeker.data?.genesisToken ? (
+              <Badge label="Seeker owner" tone="highlight" />
+            ) : seeker.data ? (
+              <Badge label="Not in this wallet" tone="muted" />
+            ) : (
+              <Badge label="Sign again to check" tone="muted" />
+            )}
+          </View>
+        ) : null}
+      </Card>
 
       {!verified.data ? (
         <View style={{ marginTop: space[4] }}>
@@ -143,22 +182,30 @@ export default function WalletScreen() {
             </View>
           ) : (
             h.positions.map((p) => (
-              <Row
-                key={p.mint}
-                onPress={() =>
-                  router.push({ pathname: '/asset/[rwaId]/[mint]', params: { rwaId: p.rwaId, mint: p.mint } })
-                }
-                accessibilityLabel={`${p.name}, ${shareAmount(p.amount)}, worth ${usd(p.valueUsd)}`}
-              >
-                <View style={{ flex: 1 }}>
-                  <T variant="bodyStrong">{p.symbol}</T>
-                  <T variant="small">
-                    {shareAmount(p.amount)}
-                    {mine.has(p.mint) ? ', bought here' : ''}
-                  </T>
-                </View>
-                <T variant="money">{usd(p.valueUsd)}</T>
-              </Row>
+              <Card key={p.mint} style={{ marginTop: space[3], paddingVertical: space[2] }}>
+                <Row
+                  style={{ borderBottomWidth: 0 }}
+                  onPress={() =>
+                    router.push({ pathname: '/asset/[rwaId]/[mint]', params: { rwaId: p.rwaId, mint: p.mint } })
+                  }
+                  accessibilityLabel={`${p.name}, ${shareAmount(p.amount)}, worth ${usd(p.valueUsd)}`}
+                >
+                  <View style={{ flex: 1 }}>
+                    <T variant="bodyStrong">{p.symbol}</T>
+                    <T variant="small">
+                      {shareAmount(p.amount)}
+                      {mine.has(p.mint) ? ', bought here' : ''}
+                    </T>
+                  </View>
+                  <T variant="money">{usd(p.valueUsd)}</T>
+                </Row>
+                <Button
+                  title={`Sell ${p.symbol}`}
+                  kind="secondary"
+                  onPress={() => router.push({ pathname: '/sell/[mint]', params: { mint: p.mint } })}
+                  accessibilityHint="Choose how much to sell and see a live price. Nothing is sold until you approve it in your wallet."
+                />
+              </Card>
             ))
           )}
           <View style={{ marginTop: space[4] }}>

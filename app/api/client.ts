@@ -4,7 +4,12 @@ import type {
   CompanyResult,
   Envelope,
   Holdings,
+  Identity,
   PayAsset,
+  ReceiveAsset,
+  SellQuote,
+  SellSwap,
+  VerifyResult,
   Quote,
   ScanResult,
   SearchResult,
@@ -82,11 +87,16 @@ export const api = {
       body: { owner },
     }),
   verify: (p: { owner: string; nonce: string; signature: string }) =>
-    request<{ verified: boolean; reason?: string; verifiedAt?: string }>('/v1/auth/verify', {
+    request<VerifyResult>('/v1/auth/verify', {
       method: 'POST',
       body: p,
     }),
   holdings: (owner: string) => request<Holdings>(`/v1/holdings/${enc(owner)}`),
+  identity: (owner: string) => request<Identity>(`/v1/identity/${enc(owner)}`),
+  sellQuote: (p: { mint: string; owner: string; percent: number; receive: ReceiveAsset }) =>
+    request<SellQuote>(`/v1/sell/quote?mint=${enc(p.mint)}&owner=${enc(p.owner)}&percent=${p.percent}&receive=${p.receive}`),
+  sellSwap: (p: { mint: string; owner: string; percent: number; receive: ReceiveAsset }) =>
+    request<SellSwap>('/v1/sell/swap', { method: 'POST', body: p, timeoutMs: 30_000 }),
   signatureStatus: async (signature: string) => {
     const res = await fetch(`${AppConfig.apiUrl}/v1/rpc`, {
       method: 'POST',

@@ -5,8 +5,12 @@
 Shop to Own is a native Android app for the Solana Seeker. Point the camera at a barcode on a can of Coke, a bag
 of Lay's or a jar of Nutella. The app works out which public company makes it and shows that company's tokenized
 stock on Solana, with live price, a 30-day chart, how much money is pooled for trading, and what you would actually
-own. You can then buy a few dollars' worth from your own wallet. If the company is private or its token is barely
+own. You can then buy a slice from $1 with your own wallet, and sell it back in the app whenever you like. If the
+company is private or its token is barely
 traded, the app says so plainly and offers the closest companies you can buy instead. You never hit a dead end.
+
+**Verified live:** a $1 purchase of Apple (AAPLX) was made from an Android phone with Solflare, confirmed on
+mainnet, and the ownership signature verified by the server.
 
 It only makes sense on a phone: the camera is the input, and the wallet is in your pocket.
 
@@ -42,6 +46,9 @@ exactly as if you had scanned it. The list and what each shows are in [docs/demo
    mainnet. A Fake Wallet address holds no funds, so you will see **Simulated only: this purchase would not go
    through**, with the reason. Nothing is signed or sent in that case.
 
+With a funded wallet you can also sell: **Wallet** shows each holding with a **Sell** button. Choose a quarter,
+half or all, receive USDC or SOL, check the live quote and the mainnet simulation, then approve in your wallet.
+
 On a Seeker the same steps use the built-in Seed Vault wallet through Seeker Connect. With a funded wallet the
 simulation passes, **Sign and buy** is enabled, the wallet signs and sends, and the app follows the transaction
 until it is confirmed.
@@ -62,6 +69,7 @@ its own request rate.
 | `GET /rwas/{id}/market_chart?days=30` | Fallback chart when a token has no coin chart. |
 | `GET /onchain/networks/solana/tokens/{mint}/pools` | "How easy it is to trade": the largest pools, by DEX, with their liquidity. |
 | `GET /onchain/networks/solana/tokens/{mint}` | Token decimals, needed to turn a dollar amount into a precise swap amount. |
+| `GET /onchain/simple/networks/solana/token_price/{SKR, SOL}` | Converts a dollar amount into SKR or SOL when the buyer pays with either, and values a sale received in SOL. |
 
 Attribution is shown directly under the data it credits on every screen: "Data provided by CoinGecko" for market
 data and "On-chain data provided by GeckoTerminal" for pool data, each linking to CoinGecko or GeckoTerminal.
@@ -85,6 +93,17 @@ below the plan's 500.
 - **Real purchases:** the server asks Jupiter for a swap transaction for the user's wallet and simulates it on
   mainnet. Only a successful simulation enables **Sign and buy**, which hands the transaction to the wallet through
   `signAndSendTransactions`. The wallet signs and submits; the app polls the signature until it is confirmed and then shows **You own a slice**.
+- **Selling in the app:** each holding has a **Sell** button. The server reads the exact on-chain balance, asks
+  Jupiter for a route back to USDC or SOL and simulates the sale on mainnet before the wallet sees it.
+- **Fresh at signing:** a buy or sell transaction older than 20 seconds is rebuilt and simulated again before it is
+  handed to the wallet, so an expired blockhash never reaches the user.
+- **Seeker Genesis Token:** after the ownership signature is verified, the server checks that same address for a
+  Seeker Genesis Token with Solana Mobile's `@solana-mobile/skr-genesis-token` and the app shows a **Seeker owner**
+  badge. A failed lookup is reported as unknown, never as "not a Seeker".
+- **SKR:** buyers can pay with SKR (`SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3`) as well as USDC and SOL; Jupiter
+  routes SKR to the share in one transaction.
+- **.skr names:** the wallet screen shows the owner's `.skr` name beside the address, resolved on mainnet with
+  `@solana-mobile/skr-domain` (primary name preferred).
 - **Mainnet.** Tokenized stocks and their liquidity only exist on mainnet, so the app uses `mainnet-beta`. All
   reads go through a read-only RPC proxy on the server (a fixed allow-list of methods; sending is refused).
 - **Camera** with `expo-camera` reads EAN-8, EAN-13, UPC-A and UPC-E. The GS1 check digit is verified so misreads
@@ -100,7 +119,9 @@ below the plan's 500.
 | Quotes and swap transactions | Real, from Jupiter on mainnet |
 | Simulation before signing | Real `simulateTransaction` on mainnet. A failed simulation is labelled "Simulated only" and the purchase cannot proceed. |
 | Wallet connect and message signature | Real, verified on the server |
-| Signing and sending a purchase | Real. Needs a funded wallet; verified as far as a successful simulation for a funded address. Not yet sent end to end from the emulator, because Fake Wallet addresses hold no funds. |
+| Signing and sending a purchase | Real, verified end to end on mainnet: a $1 AAPLX purchase from an Android phone with Solflare, confirmed on chain and visible in Solflare. Fake Wallet addresses hold no funds, so with Fake Wallet you see the honest "Simulated only" result instead. |
+| Selling | Real: live Jupiter quote and a mainnet simulation for the wallet's exact balance, then signed in the wallet. Quote and transaction building verified against mainnet holders. |
+| Seeker Genesis Token check, .skr names, paying with SKR | Real, using Solana Mobile's packages and the verified SKR mint. |
 | "What you would actually own" text | Written by hand per issuer, summarising the issuer's published terms, with a link to them |
 
 The app never shows a success it did not see on chain.
@@ -178,7 +199,8 @@ Install Fake Wallet on the emulator to test the wallet flow (see above).
 
    Keep the keystore and its passwords backed up. The dApp Store only accepts updates signed with the same key.
 
-Publishing to the Solana dApp Store is described in [docs/DAPP-STORE.md](docs/DAPP-STORE.md).
+Publishing to the Solana dApp Store is described in [docs/DAPP-STORE.md](docs/DAPP-STORE.md); the privacy policy for
+the listing is [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ### Deploy the server
 

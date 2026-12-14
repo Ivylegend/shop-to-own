@@ -8,7 +8,8 @@ The hackathon does not require a dApp Store listing. This is what it takes, and 
 - Release APK built with `./gradlew assembleRelease` (the store rejects `.aab`).
 - Release signing from `app/keystore.properties` through `app/plugins/with-release-signing.js`. The keystore
   lives outside the repository; `keystore.properties` and `*.keystore` are git-ignored.
-- Package name `xyz.shoptoown.app`, `versionCode` 1, `versionName` 0.1.0 (in `app/app.json`).
+- Package name `xyz.shoptoown.app`, `versionCode` 2, `versionName` 0.2.0 (in `app/app.json`).
+- Privacy policy written: [PRIVACY.md](PRIVACY.md) (link its GitHub URL in the listing).
 - Only the camera permission is requested. Audio, overlay and storage permissions are blocked.
 - Typographic launcher icon (adaptive, with a monochrome layer) and splash screen.
 - Mainnet only. No API keys in the APK: the app talks only to the Shop to Own server.
@@ -29,7 +30,7 @@ The hackathon does not require a dApp Store listing. This is what it takes, and 
 3. **Listing assets:** a 512 × 512 icon (`app/assets/images/icon.png` scaled down), a 1200 × 600 banner, and at
    least four phone screenshots (start from `docs/screenshots/`, retaken from the release build so the Expo
    development menu does not appear).
-4. **Policies:** a privacy policy URL. The app stores only the purchase history and verification flag on the
+4. **Policies:** the privacy policy URL, https://github.com/Ivylegend/shop-to-own/blob/main/docs/PRIVACY.md. The app stores only the purchase history and verification flag on the
    device; the server logs request paths with wallet addresses redacted and keeps no user data.
 5. **API key:** Dashboard > Settings > API keys, then set `DAPP_STORE_API_KEY` from a secrets manager.
 
